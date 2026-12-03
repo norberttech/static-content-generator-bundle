@@ -1,7 +1,38 @@
-## [Unreleased] - 2025-10-02
+## [Unreleased] - 2026-12-03
+
+### Added
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Support for PHP 8.5 and 8.6** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Nix development shell with PHP 8.3 - 8.6 and fnox managed GitHub token for composer and gh** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Mago for formatting, linting and static analysis** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Source::fromJson() with validation of the serialized source** - [@norberttech](https://github.com/norberttech)
+
+### Changed
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Parallel route generation uses symfony/process directly** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Command input is validated by native type checks instead of flow-php/types** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Changelog, release and pull request automation run inline in release.yml and pull-request.yml with a digest pinned automation image** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Static analysis and mutation tests run on the lowest supported PHP version** - [@norberttech](https://github.com/norberttech)
+
+### Fixed
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Twig fixture configuration no longer uses the removed exception_controller option** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Fixture front controller no longer uses the removed Request::HEADER_X_FORWARDED_ALL constant** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Verbose output of static-content-generator:generate:routes reports the number of processes instead of the number of chunks** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **public-dir option of static-content-generator:copy:assets uses an InputOption mode instead of an InputArgument constant** - [@norberttech](https://github.com/norberttech)
 
 ### Updated
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **PHPUnit to 11.5 and Infection to 0.32** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Locked dependencies resolved for PHP 8.2 (Symfony 7.4 LTS)** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **GitHub Actions pinned to commit SHAs, with least privilege permissions and no persisted credentials** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Dependabot also watches GitHub Actions and Mago tools** - [@norberttech](https://github.com/norberttech)
 - [fc4162](https://github.com/norberttech/static-content-generator-bundle/commit/fc416242504bdbeb4c781338b510fed3c7d63bbd) - **dependencies** - [@norberttech](https://github.com/norberttech)
+
+### Removed
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Dependency on flow-php/types** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Dependency on norberttech/symfony-process-executor and with it aeon-php/calendar** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **PHPStan and PHP CS Fixer** - [@norberttech](https://github.com/norberttech)
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Static $defaultName properties of commands, which are registered with an explicit command name** - [@norberttech](https://github.com/norberttech)
+
+### Security
+- [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Dependabot auto merge checks the pull request author instead of the spoofable workflow actor** - [@norberttech](https://github.com/norberttech)
 
 ## [0.6.2] - 2025-09-12
 
