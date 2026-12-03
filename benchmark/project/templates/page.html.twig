@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ slug }}{% endblock %}
+
+{% block body %}
+    <h1>{{ slug|upper }}</h1>
+    {% for section in sections %}
+        <section id="section-{{ loop.index }}">
+            <h2>{{ section.title|title }}</h2>
+            {% for paragraph in section.paragraphs %}
+                <p>{{ paragraph|trim|nl2br }}</p>
+            {% endfor %}
+        </section>
+    {% endfor %}
+{% endblock %}

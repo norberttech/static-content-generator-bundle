@@ -1,7 +1,8 @@
 {
     php-version ? 8.4,
     with-pcov ? false,
-    with-xdebug ? false
+    with-xdebug ? false,
+    with-blackfire ? false
 }:
 
 assert (!(php-version == 8.6 && with-pcov)) || builtins.throw "pcov is marked broken in nixpkgs for PHP 8.6, use --arg php-version 8.5 for coverage.";
@@ -13,7 +14,24 @@ let
         sha256 = "1m4bsj927vplp8rd4fgb789cf897frgvcnp8q8w51bsycvjqzbd1";
     };
 
-    pkgs = import nixpkgs { };
+    pkgs = import nixpkgs {
+        config = {
+            allowUnfree = true;
+        };
+        overlays = [
+            (final: prev:
+                if prev.stdenv.hostPlatform.system == "aarch64-darwin" then {
+                    blackfire = prev.blackfire.overrideAttrs (old: {
+                        version = "2026.10.2";
+                        src = prev.fetchurl {
+                            url = "https://packages.blackfire.io/blackfire/2026.10.2/blackfire-darwin_arm64.pkg.tar.gz";
+                            sha256 = "sha256-8XYmYKnE5AFf9l698kSEDhYTfFGyRoXVoaFBRl9BFgk=";
+                        };
+                    });
+                } else {}
+            )
+        ];
+    };
 
     base-php = if php-version == 8.3 then
         pkgs.php83
@@ -28,7 +46,7 @@ let
 
     php = pkgs.callPackage ./.nix/pkgs/php/package.nix {
         php = base-php;
-        inherit with-pcov with-xdebug;
+        inherit with-pcov with-xdebug with-blackfire;
     };
 
     fnox = pkgs.callPackage ./.nix/pkgs/fnox/package.nix { };
@@ -45,13 +63,19 @@ pkgs.mkShell {
         pkgs.act
         pkgs.actionlint
         pkgs.zizmor
-    ];
+    ]
+        ++ pkgs.lib.optional with-blackfire fnox-wrappers.blackfire
+    ;
 
     shellHook = ''
     if [ -f "$PWD/.nix/shell/starship.toml" ]; then
         export STARSHIP_CONFIG="$PWD/.nix/shell/starship.toml"
     else
         export STARSHIP_CONFIG="$PWD/.nix/shell/starship.toml.dist"
+    fi
+
+    if [ -f "$PWD/.nix/blackfire/blackfire.env" ]; then
+        set -a; . "$PWD/.nix/blackfire/blackfire.env"; set +a
     fi
 
     eval "$(${pkgs.starship}/bin/starship init bash)"
