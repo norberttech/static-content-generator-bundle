@@ -21,16 +21,13 @@ final class FilesystemWriter implements Writer
         $this->outputPathResolver = $outputPathResolver;
     }
 
-    public function clean() : void
+    public function clean(): void
     {
         $this->filesystem->remove($this->outputPathResolver->outputLocation());
     }
 
-    public function write(Content $content) : void
+    public function write(Content $content): void
     {
-        $this->filesystem->dumpFile(
-            $this->outputPathResolver->resolve($content),
-            $content->content()
-        );
+        $this->filesystem->dumpFile($this->outputPathResolver->resolve($content), $content->content());
     }
 }

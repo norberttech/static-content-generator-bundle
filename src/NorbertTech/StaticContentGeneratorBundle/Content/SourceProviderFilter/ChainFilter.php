@@ -20,12 +20,12 @@ final class ChainFilter implements SourceProviderFilter
         $this->filters = $filters;
     }
 
-    public function addFilter(SourceProviderFilter $filter) : void
+    public function addFilter(SourceProviderFilter $filter): void
     {
         $this->filters[] = $filter;
     }
 
-    public function filter(array $sources = []) : array
+    public function filter(array $sources = []): array
     {
         $filteredSources = $sources;
 

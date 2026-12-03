@@ -6,5 +6,5 @@ namespace NorbertTech\StaticContentGeneratorBundle\Assets;
 
 interface Assets
 {
-    public function copy(Asset $asset) : void;
+    public function copy(Asset $asset): void;
 }

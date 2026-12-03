@@ -15,5 +15,5 @@ interface SourceProviderFilter
      *
      * @psalm-return array<Source>
      */
-    public function filter(array $sources = []) : array;
+    public function filter(array $sources = []): array;
 }

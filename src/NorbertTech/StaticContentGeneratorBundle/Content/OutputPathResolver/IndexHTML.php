@@ -7,6 +7,11 @@ namespace NorbertTech\StaticContentGeneratorBundle\Content\OutputPathResolver;
 use NorbertTech\StaticContentGeneratorBundle\Content\Content;
 use NorbertTech\StaticContentGeneratorBundle\Content\OutputPathResolver;
 
+use function in_array;
+use function ltrim;
+use function pathinfo;
+use function rtrim;
+
 final class IndexHTML implements OutputPathResolver
 {
     /**
@@ -96,20 +101,26 @@ final class IndexHTML implements OutputPathResolver
         $this->outputDirectory = $outputDirectory;
     }
 
-    public function outputLocation() : string
+    public function outputLocation(): string
     {
         return $this->outputDirectory;
     }
 
     /** @codeCoverageIgnore */
-    public function resolve(Content $content) : string
+    public function resolve(Content $content): string
     {
-        if ($extension = \pathinfo($content->path(), PATHINFO_EXTENSION)) {
-            if (\in_array($extension, self::HTTP_EXTENSIONS, true)) {
-                return \rtrim($this->outputDirectory, '/') . DIRECTORY_SEPARATOR . \ltrim($content->path(), '/');
+        if ($extension = pathinfo($content->path(), PATHINFO_EXTENSION)) {
+            if (in_array($extension, self::HTTP_EXTENSIONS, true)) {
+                return rtrim($this->outputDirectory, '/') . DIRECTORY_SEPARATOR . ltrim($content->path(), '/');
             }
         }
 
-        return \rtrim($this->outputDirectory, '/') . DIRECTORY_SEPARATOR . \ltrim($content->path(), '/') . DIRECTORY_SEPARATOR . 'index.html';
+        return (
+            rtrim($this->outputDirectory, '/')
+            . DIRECTORY_SEPARATOR
+            . ltrim($content->path(), '/')
+            . DIRECTORY_SEPARATOR
+            . 'index.html'
+        );
     }
 }

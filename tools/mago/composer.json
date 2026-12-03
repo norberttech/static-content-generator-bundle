@@ -1,0 +1,13 @@
+{
+    "name": "norberttech/static-content-generator-bundle-mago",
+    "description": "Symfony Static Content Generator Bundle - Mago",
+    "require-dev": {
+        "carthage-software/mago": "^1.62"
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}

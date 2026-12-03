@@ -1,0 +1,45 @@
+name: "Pull Request"
+
+on:
+  pull_request:
+    types: ["opened", "edited", "reopened", "ready_for_review", "synchronize"]
+
+permissions: {}
+
+jobs:
+  pull-request-description:
+    name: "Pull Request - Description Validate"
+    if: ${{ github.event.action != 'synchronize' }}
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: "Pull Request Description - Validate"
+        uses: "docker://aeonphp/automation@sha256:efd2a2ed267aab2c45bed40540f0e522487c6817f5ae81f76032768b6ef47ed6"
+        env:
+          AEON_AUTOMATION_GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        with:
+          entrypoint: "/composer/vendor/bin/automation"
+          args: "pull-request:description:check ${{ github.repository }} ${{ github.event.pull_request.number }} --skip-from=\"dependabot[bot]\""
+
+  dependabot:
+    name: "Dependabot auto-merge"
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: "Dependabot metadata"
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: "Enable auto-merge for Dependabot PRs"
+        if: ${{ steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor' }}
+        run: gh pr merge --auto --merge "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

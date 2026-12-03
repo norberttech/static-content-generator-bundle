@@ -16,12 +16,12 @@ final class Content
         $this->content = $content;
     }
 
-    public function path() : string
+    public function path(): string
     {
         return $this->path;
     }
 
-    public function content() : string
+    public function content(): string
     {
         return $this->content;
     }

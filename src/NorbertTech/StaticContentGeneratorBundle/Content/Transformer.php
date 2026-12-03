@@ -6,5 +6,5 @@ namespace NorbertTech\StaticContentGeneratorBundle\Content;
 
 interface Transformer
 {
-    public function transform(Source $source) : Content;
+    public function transform(Source $source): Content;
 }

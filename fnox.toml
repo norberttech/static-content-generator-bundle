@@ -1,0 +1,5 @@
+root = true
+if_missing = "ignore"
+
+[secrets]
+GH_TOKEN = { description = "GitHub token for gh and composer" }

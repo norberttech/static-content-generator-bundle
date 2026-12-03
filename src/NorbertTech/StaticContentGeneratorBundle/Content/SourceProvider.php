@@ -11,5 +11,5 @@ interface SourceProvider
      *
      * @psalm-return array<Source>
      */
-    public function all() : array;
+    public function all(): array;
 }

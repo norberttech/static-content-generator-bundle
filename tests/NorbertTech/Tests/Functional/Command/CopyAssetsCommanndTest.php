@@ -13,43 +13,48 @@ use Symfony\Component\Filesystem\Filesystem;
 
 final class CopyAssetsCommanndTest extends KernelTestCase
 {
-    public function setUp() : void
+    public function setUp(): void
     {
         self::bootKernel();
 
-        (new Filesystem())->remove(
-            self::$kernel->getContainer()->getParameter('static_content_generator.output_directory')
-        );
+        (new Filesystem())->remove(self::outputDirectory());
     }
 
-    public function tearDown() : void
+    public function tearDown(): void
     {
         self::bootKernel();
 
-        (new Filesystem())->remove(
-            self::$kernel->getContainer()->getParameter('static_content_generator.output_directory')
-        );
+        (new Filesystem())->remove(self::outputDirectory());
     }
 
-    public function test_copy_assets() : void
+    public function test_copy_assets(): void
     {
-        $application = new Application(self::$kernel);
+        $application = new Application(self::bootKernel());
 
         $command = $application->find(CopyAssetsCommand::NAME);
         $commandTester = new CommandTester($command);
         $commandTester->execute([]);
 
-        $this->assertStringContainsString('Assets copied', $commandTester->getDisplay());
-        $this->assertSame(0, $commandTester->getStatusCode());
+        static::assertStringContainsString('Assets copied', $commandTester->getDisplay());
+        static::assertSame(0, $commandTester->getStatusCode());
 
-        $this->assertFileExists(self::$kernel->getContainer()->getParameter('static_content_generator.output_directory') . '/assets/js/scripts.js');
-        $this->assertFileExists(self::$kernel->getContainer()->getParameter('static_content_generator.output_directory') . '/assets/js/scripts.min.js');
-        $this->assertFileExists(self::$kernel->getContainer()->getParameter('static_content_generator.output_directory') . '/assets/css/style.css');
-        $this->assertFileExists(self::$kernel->getContainer()->getParameter('static_content_generator.output_directory') . '/assets/CNAME');
+        static::assertFileExists(self::outputDirectory() . '/assets/js/scripts.js');
+        static::assertFileExists(self::outputDirectory() . '/assets/js/scripts.min.js');
+        static::assertFileExists(self::outputDirectory() . '/assets/css/style.css');
+        static::assertFileExists(self::outputDirectory() . '/assets/CNAME');
     }
 
-    protected static function getKernelClass() : string
+    protected static function getKernelClass(): string
     {
         return Kernel::class;
+    }
+
+    private static function outputDirectory(): string
+    {
+        $outputDirectory = self::getContainer()->getParameter('static_content_generator.output_directory');
+
+        static::assertIsString($outputDirectory);
+
+        return $outputDirectory;
     }
 }

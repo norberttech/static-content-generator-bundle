@@ -9,19 +9,17 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 
 final class Configuration implements ConfigurationInterface
 {
-    /**
-     * @psalm-suppress UndefinedMethod
-     */
-    public function getConfigTreeBuilder() : TreeBuilder
+    public function getConfigTreeBuilder(): TreeBuilder
     {
-        $treeBuilder = new TreeBuilder('static_content_generator');
+        /** @var TreeBuilder<'array'> $treeBuilder */
+        $treeBuilder = new TreeBuilder('static_content_generator', 'array');
 
-        // @phpstan-ignore-next-line
-        $treeBuilder->getRootNode()
+        $treeBuilder
+            ->getRootNode()
             ->children()
-                ->scalarNode('output_directory')
-                    ->defaultValue('%kernel.project_dir%/output')
-                ->end()
+            ->scalarNode('output_directory')
+            ->defaultValue('%kernel.project_dir%/output')
+            ->end()
             ->end();
 
         return $treeBuilder;

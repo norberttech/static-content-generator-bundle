@@ -1,11 +1,9 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace NorbertTech\StaticContentGeneratorBundle\Command;
 
-use function Flow\Types\DSL\type_integer;
-use function Flow\Types\DSL\type_list;
-use function Flow\Types\DSL\type_string;
-use Aeon\Calendar\Stopwatch;
 use NorbertTech\StaticContentGeneratorBundle\Content\Source;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProvider;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter\ChainFilter;
@@ -14,9 +12,6 @@ use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter\Routes
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter\RoutesWithoutNameFilter;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter\RoutesWithoutNamePrefixFilter;
 use NorbertTech\StaticContentGeneratorBundle\Content\Writer;
-use NorbertTech\SymfonyProcessExecutor\AsynchronousExecutor;
-use NorbertTech\SymfonyProcessExecutor\ProcessPool;
-use NorbertTech\SymfonyProcessExecutor\ProcessWrapper;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -24,11 +19,16 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Process\Process;
 
+use function array_chunk;
+use function array_map;
+use function base64_encode;
+use function count;
+use function json_encode;
+use function sprintf;
+
 class GenerateRoutesCommand extends Command
 {
     public const NAME = 'static-content-generator:generate:routes';
-
-    protected static $defaultName = self::NAME;
 
     private SourceProvider $sourceProvider;
 
@@ -41,26 +41,58 @@ class GenerateRoutesCommand extends Command
         $this->writer = $writer;
     }
 
-    protected function configure() : void
+    protected function configure(): void
     {
         $this
             ->setDescription('Transform routes into static content and dump them into the output location')
-            ->addOption('clean', null, InputOption::VALUE_OPTIONAL, 'Cleanup output location before dumping new content', false)
-            ->addOption('filter-route', 'r', InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, 'Filter out all routes except those with given name')
-            ->addOption('filter-route-prefix', 'rp', InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, 'Filter out all routes except those with given name prefix')
-            ->addOption('exclude-route', 'ex', InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, 'Exclude routes with given name')
-            ->addOption('exclude-route-prefix', 'exp', InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, 'Exclude routes that starts with given name prefix')
+            ->addOption(
+                'clean',
+                null,
+                InputOption::VALUE_OPTIONAL,
+                'Cleanup output location before dumping new content',
+                false,
+            )
+            ->addOption(
+                'filter-route',
+                'r',
+                InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY,
+                'Filter out all routes except those with given name',
+            )
+            ->addOption(
+                'filter-route-prefix',
+                'rp',
+                InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY,
+                'Filter out all routes except those with given name prefix',
+            )
+            ->addOption(
+                'exclude-route',
+                'ex',
+                InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY,
+                'Exclude routes with given name',
+            )
+            ->addOption(
+                'exclude-route-prefix',
+                'exp',
+                InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY,
+                'Exclude routes that starts with given name prefix',
+            )
             ->addOption('parallel', 'p', InputOption::VALUE_OPTIONAL, 'How many process to launch in parallel', '1')
-            ->addOption('cli', 'c', InputOption::VALUE_OPTIONAL, 'Path to Symfony CLI application entry', $_SERVER['SCRIPT_NAME']);
+            ->addOption(
+                'cli',
+                'c',
+                InputOption::VALUE_OPTIONAL,
+                'Path to Symfony CLI application entry',
+                $_SERVER['SCRIPT_NAME'],
+            );
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output) : int
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
 
         $io->title('Generate routes static content');
 
-        $clean = ($input->getOption('clean') !== false);
+        $clean = $input->getOption('clean') !== false;
 
         if ($clean) {
             if ($output->isVerbose()) {
@@ -70,27 +102,37 @@ class GenerateRoutesCommand extends Command
             $this->writer->clean();
         }
 
-        $sourcesFilter = new ChainFilter(
-            new RoutesWithoutNamePrefixFilter($prefixes = ['_'])
-        );
+        $typedInput = new TypedInput($input);
 
-        if (\count(type_list(type_string())->assert($input->getOption('filter-route')))) {
-            $sourcesFilter->addFilter(new RoutesWithNameFilter(type_list(type_string())->assert($input->getOption('filter-route'))));
+        $sourcesFilter = new ChainFilter(new RoutesWithoutNamePrefixFilter(['_']));
+
+        $filterRoutes = $typedInput->stringListOption('filter-route');
+
+        if (count($filterRoutes)) {
+            $sourcesFilter->addFilter(new RoutesWithNameFilter($filterRoutes));
         }
 
-        if (\count(type_list(type_string())->assert($input->getOption('filter-route-prefix')))) {
-            $sourcesFilter->addFilter(new RoutesWithNamePrefixFilter(type_list(type_string())->assert($input->getOption('filter-route-prefix'))));
+        $filterRoutePrefixes = $typedInput->stringListOption('filter-route-prefix');
+
+        if (count($filterRoutePrefixes)) {
+            $sourcesFilter->addFilter(new RoutesWithNamePrefixFilter($filterRoutePrefixes));
         }
 
-        if (\count(type_list(type_string())->assert($input->getOption('exclude-route')))) {
-            $sourcesFilter->addFilter(new RoutesWithoutNameFilter(type_list(type_string())->assert($input->getOption('exclude-route'))));
+        $excludeRoutes = $typedInput->stringListOption('exclude-route');
+
+        if (count($excludeRoutes)) {
+            $sourcesFilter->addFilter(new RoutesWithoutNameFilter($excludeRoutes));
         }
 
-        if (\count(type_list(type_string())->assert($input->getOption('exclude-route-prefix')))) {
-            $sourcesFilter->addFilter(new RoutesWithoutNamePrefixFilter(type_list(type_string())->assert($input->getOption('exclude-route-prefix'))));
+        $excludeRoutePrefixes = $typedInput->stringListOption('exclude-route-prefix');
+
+        if (count($excludeRoutePrefixes)) {
+            $sourcesFilter->addFilter(new RoutesWithoutNamePrefixFilter($excludeRoutePrefixes));
         }
 
-        if (type_integer()->cast($input->getOption('parallel')) <= 0) {
+        $parallel = $typedInput->integerOption('parallel');
+
+        if ($parallel <= 0) {
             $io->error('Parallel option must be greater or equal 1');
 
             return 1;
@@ -98,69 +140,71 @@ class GenerateRoutesCommand extends Command
 
         $sources = $sourcesFilter->filter($this->sourceProvider->all());
 
-        if (!\count($sources)) {
+        if (!count($sources)) {
             $io->note('There are no sources that could be transformed into static content');
 
             return 0;
         }
 
-        $progress = $io->createProgressBar(\count($sources));
+        $progress = $io->createProgressBar(count($sources));
 
-        $stopwatch = new Stopwatch();
-        $stopwatch->start();
+        $timer = new Timer();
 
-        $chunks = \array_chunk($sources, type_integer()->cast($input->getOption('parallel')));
+        $cli = $typedInput->stringOption('cli');
+        $env = $typedInput->stringOption('env');
 
-        foreach ($chunks as $chunk) {
-            $processes = new ProcessPool(
-                ...\array_map(
-                    function (Source $source) use ($input) : Process {
-                        return new Process([
-                            $input->getOption('cli'),
-                            DumpSourceCommand::NAME,
-                            \base64_encode(type_string()->assert(\json_encode($source->serialize()))),
-                            '--env=' . $input->getOption('env'),
-                        ]);
-                    },
-                    $chunk
-                )
-            );
+        foreach (array_chunk($sources, $parallel) as $chunk) {
+            $processes = array_map(static function (Source $source) use ($cli, $env): Process {
+                return new Process([
+                    $cli,
+                    DumpSourceCommand::NAME,
+                    base64_encode(json_encode($source->serialize(), JSON_THROW_ON_ERROR)),
+                    '--env=' . $env,
+                ], timeout: null);
+            }, $chunk);
 
             if ($io->isVerbose()) {
-                $io->note('Starting ' . \count($chunks) . ' processes...');
+                $io->note('Starting ' . count($processes) . ' processes...');
             }
 
-            $executor = new AsynchronousExecutor($processes);
+            $chunkTimer = new Timer();
 
-            $executor->execute();
-            $executor->waitForAllToFinish();
+            foreach ($processes as $process) {
+                $process->start();
+            }
 
-            if ($executor->pool()->withFailureExitCode() > 0) {
-                $executor->pool()->each(function (ProcessWrapper $processWrapper) use ($io) : void {
-                    if ($processWrapper->exitCode() !== 0) {
-                        $io->writeln('Process "' . $processWrapper->process()->getCommandLine() . '" failed');
-                        $io->error($processWrapper->process()->getErrorOutput());
-                    }
-                });
+            $failed = [];
+
+            foreach ($processes as $process) {
+                if ($process->wait() !== 0) {
+                    $failed[] = $process;
+                }
+            }
+
+            if (count($failed)) {
+                foreach ($failed as $process) {
+                    $io->writeln('Process "' . $process->getCommandLine() . '" failed');
+                    $io->error($process->getErrorOutput());
+                }
 
                 return 1;
             }
 
             if ($io->isVerbose()) {
-                $io->note('Finished ' . \count($chunks) . ' processes in ' . $executor->executionTime()->inSecondsPrecise() . ' seconds');
+                $io->note(
+                    'Finished ' . count($processes) . ' processes in ' . $chunkTimer->elapsedSeconds() . ' seconds',
+                );
             }
 
-            $progress->advance(\count($chunk));
+            $progress->advance(count($chunk));
         }
-
-        $stopwatch->stop();
 
         $progress->finish();
 
         $io->newLine(2);
 
         $io->success('Static content generated');
-        $io->writeln(\sprintf('Generation time: %s seconds', $stopwatch->totalElapsedTime()->inSecondsPrecise()));
+        $io->writeln(sprintf('Generation time: %s seconds', $timer->elapsedSeconds()));
 
         return 0;
     }

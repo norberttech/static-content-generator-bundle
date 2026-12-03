@@ -7,6 +7,10 @@ namespace NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter;
 use NorbertTech\StaticContentGeneratorBundle\Content\Source;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter;
 
+use function array_filter;
+use function array_values;
+use function in_array;
+
 final class RoutesWithNameFilter implements SourceProviderFilter
 {
     /**
@@ -24,15 +28,10 @@ final class RoutesWithNameFilter implements SourceProviderFilter
         $this->routeNames = $routeNames;
     }
 
-    public function filter(array $sources = []) : array
+    public function filter(array $sources = []): array
     {
-        return \array_values(
-            \array_filter(
-                $sources,
-                function (Source $source) : bool {
-                    return \in_array($source->routerName(), $this->routeNames, true);
-                }
-            )
-        );
+        return array_values(array_filter($sources, function (Source $source): bool {
+            return in_array($source->routerName(), $this->routeNames, true);
+        }));
     }
 }
