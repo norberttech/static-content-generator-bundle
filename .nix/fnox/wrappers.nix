@@ -4,6 +4,7 @@
     writeShellScript,
     fnox,
     gh,
+    blackfire,
     composer,
 }:
 
@@ -29,5 +30,10 @@ in
         program = "${composer-github-auth}";
         secrets = [ "GH_TOKEN" ];
         skip-if-set = [ "COMPOSER_AUTH" ];
+    };
+
+    blackfire = with-secrets "blackfire" {
+        program = "${blackfire}/bin/blackfire";
+        secrets = [ "BLACKFIRE_CLIENT_ID" "BLACKFIRE_CLIENT_TOKEN" ];
     };
 }

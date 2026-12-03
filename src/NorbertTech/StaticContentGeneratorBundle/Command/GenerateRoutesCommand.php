@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace NorbertTech\StaticContentGeneratorBundle\Command;
 
-use NorbertTech\StaticContentGeneratorBundle\Content\Source;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProvider;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter\ChainFilter;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter\RoutesWithNameFilter;
@@ -17,13 +16,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\Process\Process;
 
-use function array_chunk;
-use function array_map;
-use function base64_encode;
+use function array_values;
 use function count;
-use function json_encode;
 use function sprintf;
 
 class GenerateRoutesCommand extends Command
@@ -76,7 +71,13 @@ class GenerateRoutesCommand extends Command
                 InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY,
                 'Exclude routes that starts with given name prefix',
             )
-            ->addOption('parallel', 'p', InputOption::VALUE_OPTIONAL, 'How many process to launch in parallel', '1')
+            ->addOption(
+                'parallel',
+                'p',
+                InputOption::VALUE_OPTIONAL,
+                'How many worker processes dump sources in parallel',
+                '1',
+            )
             ->addOption(
                 'cli',
                 'c',
@@ -153,50 +154,20 @@ class GenerateRoutesCommand extends Command
         $cli = $typedInput->stringOption('cli');
         $env = $typedInput->stringOption('env');
 
-        foreach (array_chunk($sources, $parallel) as $chunk) {
-            $processes = array_map(static function (Source $source) use ($cli, $env): Process {
-                return new Process([
-                    $cli,
-                    DumpSourceCommand::NAME,
-                    base64_encode(json_encode($source->serialize(), JSON_THROW_ON_ERROR)),
-                    '--env=' . $env,
-                ], timeout: null);
-            }, $chunk);
+        if ($io->isVerbose()) {
+            $io->note(sprintf('Dumping %d sources with up to %d worker processes', count($sources), $parallel));
+        }
 
-            if ($io->isVerbose()) {
-                $io->note('Starting ' . count($processes) . ' processes...');
-            }
+        try {
+            $advanceProgress = static function () use ($progress): void {
+                $progress->advance();
+            };
 
-            $chunkTimer = new Timer();
+            (new DumpSourceWorkerPool($cli, $env, $parallel))->dump(array_values($sources), $advanceProgress);
+        } catch (DumpSourceFailedException $exception) {
+            $io->error($exception->getMessage());
 
-            foreach ($processes as $process) {
-                $process->start();
-            }
-
-            $failed = [];
-
-            foreach ($processes as $process) {
-                if ($process->wait() !== 0) {
-                    $failed[] = $process;
-                }
-            }
-
-            if (count($failed)) {
-                foreach ($failed as $process) {
-                    $io->writeln('Process "' . $process->getCommandLine() . '" failed');
-                    $io->error($process->getErrorOutput());
-                }
-
-                return 1;
-            }
-
-            if ($io->isVerbose()) {
-                $io->note(
-                    'Finished ' . count($processes) . ' processes in ' . $chunkTimer->elapsedSeconds() . ' seconds',
-                );
-            }
-
-            $progress->advance(count($chunk));
+            return 1;
         }
 
         $progress->finish();

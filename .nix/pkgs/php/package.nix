@@ -1,7 +1,8 @@
 {
     php,
     with-pcov ? false,
-    with-xdebug ? false
+    with-xdebug ? false,
+    with-blackfire ? false
 }:
 
 let
@@ -37,10 +38,12 @@ let
         ++ (if all ? opcache then [opcache] else [])
         ++ (if with-xdebug then [xdebug] else [])
         ++ (if with-pcov then [pcov] else [])
+        ++ (if with-blackfire then [blackfire] else [])
     );
 in
 projectPHP.buildEnv {
     extraConfig = localOrDist "php.ini"
         + "\n" + (if with-xdebug then localOrDist "xdebug.ini" else "")
-        + "\n" + (if with-pcov then localOrDist "pcov.ini" else "");
+        + "\n" + (if with-pcov then localOrDist "pcov.ini" else "")
+        + "\n" + (if with-blackfire then localOrDist "blackfire.ini" else "");
 }

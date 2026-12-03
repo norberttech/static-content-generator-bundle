@@ -1,0 +1,58 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use NorbertTech\StaticContentGeneratorBundle\Command\DumpSourceCommand;
+use NorbertTech\StaticContentGeneratorBundle\Content\Source;
+
+require dirname(__DIR__, 3) . '/vendor/autoload.php';
+
+$startLog = getenv('SCRIPTED_WORKER_START_LOG');
+
+if (is_string($startLog)) {
+    file_put_contents($startLog, "started\n", FILE_APPEND | LOCK_EX);
+}
+
+$exitCode = 0;
+
+while (($line = fgets(STDIN)) !== false) {
+    $json = base64_decode(trim($line), true);
+
+    if ($json === false) {
+        exit(2);
+    }
+
+    $route = Source::fromJson($json)->routerName();
+
+    if ($route === 'fail') {
+        fwrite(STDERR, 'Rendering "fail" failed on purpose');
+
+        exit(1);
+    }
+
+    if ($route === 'quit') {
+        exit(0);
+    }
+
+    if ($route === 'hang') {
+        sleep(30);
+    }
+
+    if ($route === 'slow') {
+        usleep(500_000);
+    }
+
+    echo 'output before the marker' . PHP_EOL;
+    echo DumpSourceCommand::DUMPED_MARKER . PHP_EOL;
+
+    if ($route === 'crash-after-dump') {
+        exit(1);
+    }
+
+    if ($route === 'fail-on-exit') {
+        $exitCode = 3;
+    }
+}
+
+exit($exitCode);

@@ -1,9 +1,9 @@
 php-version = "8.2"
 
 [source]
-paths = ["src", "tests"]
+paths = ["src", "tests", "benchmark"]
 includes = ["vendor", "tools/vendor"]
-excludes = ["tests/fixtures/project/var/**", "tests/fixtures/project/output*/**", "tests/fixtures/project/config/reference.php"]
+excludes = ["benchmark/project/var/**", "tests/fixtures/project/var/**", "tests/fixtures/project/output*/**", "tests/fixtures/project/config/reference.php"]
 
 [parser]
 enable-short-tags = false

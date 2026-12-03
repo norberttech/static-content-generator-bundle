@@ -1,0 +1,19 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use BenchmarkProject\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+$loader = require dirname(__DIR__, 3) . '/vendor/autoload.php';
+$loader->addPsr4('BenchmarkProject\\', dirname(__DIR__) . '/src');
+
+set_time_limit(0);
+
+$input = new ArgvInput();
+$env = $input->getParameterOption(['--env', '-e'], 'prod', true);
+
+$application = new Application(new Kernel($env, false));
+$application->run($input);

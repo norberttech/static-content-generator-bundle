@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 
+use function dirname;
 use function file_get_contents;
 
 final class GenerateRoutestTest extends KernelTestCase
@@ -50,6 +51,54 @@ final class GenerateRoutestTest extends KernelTestCase
                 . self::stringParameter('router.request_context.host'),
             $index,
         );
+    }
+
+    public function test_generating_content_with_more_workers_than_sources(): void
+    {
+        $commandTester = self::executeGenerateRoutes(['--parallel' => '3', '--filter-route' => ['index_html', 'api']]);
+
+        static::assertStringContainsString('Static content generated', $commandTester->getDisplay());
+        static::assertSame(0, $commandTester->getStatusCode());
+
+        static::assertFileExists(self::outputDirectory() . '/index.html');
+        static::assertFileExists(self::outputDirectory() . '/api.json');
+        static::assertFileDoesNotExist(self::outputDirectory() . '/named/route/index.html');
+    }
+
+    public function test_generating_content_from_all_routes_in_parallel(): void
+    {
+        $commandTester = self::executeGenerateRoutes(['--parallel' => '2']);
+
+        static::assertStringContainsString('Static content generated', $commandTester->getDisplay());
+        static::assertSame(0, $commandTester->getStatusCode());
+
+        static::assertFileExists(self::outputDirectory() . '/index.html');
+        static::assertFileExists(self::outputDirectory() . '/api.json');
+        static::assertFileExists(self::outputDirectory() . '/api.xml');
+        static::assertFileExists(self::outputDirectory() . '/named/route/index.html');
+        static::assertFileExists(self::outputDirectory() . '/version/1.x/index.html');
+        static::assertFileExists(self::outputDirectory() . '/parametrized/first-param/second-param/index.html');
+    }
+
+    public function test_generation_fails_when_a_worker_fails(): void
+    {
+        $commandTester = self::executeGenerateRoutes([
+            '--filter-route' => ['api'],
+            '--cli' => dirname(__DIR__, 4) . '/fixtures/workers/failing-worker',
+        ]);
+
+        static::assertSame(1, $commandTester->getStatusCode());
+        static::assertStringContainsString('Dumping route "api" failed', $commandTester->getDisplay());
+        static::assertStringContainsString('Worker failed on purpose', $commandTester->getDisplay());
+        static::assertStringNotContainsString('Static content generated', $commandTester->getDisplay());
+    }
+
+    public function test_rejecting_parallel_lower_than_one(): void
+    {
+        $commandTester = self::executeGenerateRoutes(['--parallel' => '0']);
+
+        static::assertSame(1, $commandTester->getStatusCode());
+        static::assertStringContainsString('Parallel option must be greater or equal 1', $commandTester->getDisplay());
     }
 
     public function test_generating_content_from_specific_route(): void
@@ -101,7 +150,7 @@ final class GenerateRoutestTest extends KernelTestCase
     }
 
     /**
-     * @param array<string, list<string>> $options
+     * @param array<string, string|list<string>> $options
      */
     private static function executeGenerateRoutes(array $options): CommandTester
     {
