@@ -1,4 +1,4 @@
-## [Unreleased] - 2026-12-03
+## [0.7.0] - 2026-12-03
 
 ### Added
 - [#461](https://github.com/norberttech/static-content-generator-bundle/pull/461) - **Benchmark project for route generation** - [@norberttech](https://github.com/norberttech)
