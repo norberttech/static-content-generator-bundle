@@ -7,6 +7,11 @@ namespace NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter;
 use NorbertTech\StaticContentGeneratorBundle\Content\Source;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProviderFilter;
 
+use function array_filter;
+use function array_values;
+use function strlen;
+use function strncmp;
+
 final class RoutesWithNamePrefixFilter implements SourceProviderFilter
 {
     /**
@@ -24,21 +29,16 @@ final class RoutesWithNamePrefixFilter implements SourceProviderFilter
         $this->routeNamesPrefixes = $routeNamesPrefixes;
     }
 
-    public function filter(array $sources = []) : array
+    public function filter(array $sources = []): array
     {
-        return \array_values(
-            \array_filter(
-                $sources,
-                function (Source $source) : bool {
-                    foreach ($this->routeNamesPrefixes as $prefix) {
-                        if (\strncmp($source->routerName(), $prefix, \strlen($prefix)) === 0) {
-                            return true;
-                        }
-                    }
-
-                    return false;
+        return array_values(array_filter($sources, function (Source $source): bool {
+            foreach ($this->routeNamesPrefixes as $prefix) {
+                if (strncmp($source->routerName(), $prefix, strlen($prefix)) === 0) {
+                    return true;
                 }
-            )
-        );
+            }
+
+            return false;
+        }));
     }
 }

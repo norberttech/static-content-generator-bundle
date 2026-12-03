@@ -1,0 +1,6 @@
+date.timezone = UTC
+max_execution_time = 1800
+memory_limit = -1
+short_open_tag = off
+opcache.enable=1
+opcache.enable_cli=0

@@ -20,8 +20,12 @@ final class FilesystemAssets implements Assets
         $this->outputDirectory = $outputDirectory;
     }
 
-    public function copy(Asset $asset) : void
+    public function copy(Asset $asset): void
     {
-        $this->filesystem->copy($asset->absolutePath(), $this->outputDirectory . DIRECTORY_SEPARATOR . $asset->relativePath(), true);
+        $this->filesystem->copy(
+            $asset->absolutePath(),
+            $this->outputDirectory . DIRECTORY_SEPARATOR . $asset->relativePath(),
+            true,
+        );
     }
 }

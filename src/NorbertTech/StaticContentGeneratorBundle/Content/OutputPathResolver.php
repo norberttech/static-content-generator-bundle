@@ -6,7 +6,7 @@ namespace NorbertTech\StaticContentGeneratorBundle\Content;
 
 interface OutputPathResolver
 {
-    public function outputLocation() : string;
+    public function outputLocation(): string;
 
-    public function resolve(Content $content) : string;
+    public function resolve(Content $content): string;
 }

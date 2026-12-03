@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.5/phpunit.xsd"
+         xsi:noNamespaceSchemaLocation="tools/vendor/phpunit/phpunit/phpunit.xsd"
          colors="true"
          bootstrap="vendor/autoload.php"
-         cacheResultFile="var/phpunit/.result.cache"
+         cacheDirectory="var/phpunit/cache"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
 >
-  <coverage>
+  <source>
     <include>
       <directory suffix=".php">src</directory>
     </include>
+  </source>
+  <coverage>
     <report>
       <html outputDirectory="var/phpunit/coverage/html" lowUpperBound="95" highLowerBound="100"/>
     </report>
@@ -18,7 +22,6 @@
     <server name="APP_ENV" value="test" force="true"/>
     <server name="SHELL_VERBOSITY" value="-1"/>
   </php>
-  <logging/>
   <testsuites>
     <testsuite name="functional">
       <directory>tests/NorbertTech/Tests/Functional</directory>

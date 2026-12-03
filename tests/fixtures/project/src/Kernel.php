@@ -7,12 +7,14 @@ namespace FixtureProject;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
+use function dirname;
+
 class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
 
-    public function getProjectDir() : string
+    public function getProjectDir(): string
     {
-        return \realpath(__DIR__ . '/../');
+        return dirname(__DIR__);
     }
 }

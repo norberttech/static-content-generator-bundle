@@ -13,5 +13,5 @@ interface Filter
      *
      * @return array<string, Route>
      */
-    public function filter(array $routes) : array;
+    public function filter(array $routes): array;
 }

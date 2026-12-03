@@ -7,6 +7,8 @@ namespace NorbertTech\StaticContentGeneratorBundle\Route\Filter;
 use NorbertTech\StaticContentGeneratorBundle\Route\Filter;
 use Symfony\Component\Routing\Route;
 
+use function preg_match;
+
 final class AllWithoutParameters implements Filter
 {
     /**
@@ -18,12 +20,12 @@ final class AllWithoutParameters implements Filter
      *
      * @return Route[]
      */
-    public function filter(array $routes) : array
+    public function filter(array $routes): array
     {
         $withoutParameters = [];
 
         foreach ($routes as $name => $route) {
-            if (!\preg_match('/\{[^\}]+\}/', $route->getPath(), $matches)) {
+            if (!preg_match('/\{[^\}]+\}/', $route->getPath(), $matches)) {
                 $withoutParameters[$name] = $route;
             }
         }

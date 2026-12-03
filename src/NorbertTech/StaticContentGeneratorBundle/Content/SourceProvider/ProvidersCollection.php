@@ -7,6 +7,9 @@ namespace NorbertTech\StaticContentGeneratorBundle\Content\SourceProvider;
 use NorbertTech\StaticContentGeneratorBundle\Content\Source;
 use NorbertTech\StaticContentGeneratorBundle\Content\SourceProvider;
 
+use function array_map;
+use function array_merge;
+
 final class ProvidersCollection implements SourceProvider
 {
     /**
@@ -24,7 +27,7 @@ final class ProvidersCollection implements SourceProvider
         $this->providers = $providers;
     }
 
-    public function addProvider(SourceProvider $provider) : void
+    public function addProvider(SourceProvider $provider): void
     {
         $this->providers[] = $provider;
     }
@@ -34,16 +37,11 @@ final class ProvidersCollection implements SourceProvider
      *
      * @psalm-return array<Source>
      */
-    public function all() : array
+    public function all(): array
     {
         /** @psalm-suppress NamedArgumentNotAllowed */
-        return \array_merge(
-            ...\array_map(
-                function (SourceProvider $provider) : array {
-                    return $provider->all();
-                },
-                $this->providers
-            )
-        );
+        return array_merge(...array_map(function (SourceProvider $provider): array {
+            return $provider->all();
+        }, $this->providers));
     }
 }

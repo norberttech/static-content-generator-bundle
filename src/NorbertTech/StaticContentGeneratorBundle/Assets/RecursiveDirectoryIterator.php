@@ -13,7 +13,12 @@ declare(strict_types=1);
 
 namespace NorbertTech\StaticContentGeneratorBundle\Assets;
 
-use function Flow\Types\DSL\type_instance_of;
+use Generator;
+use RecursiveDirectoryIterator as SplRecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
+
+use function in_array;
 
 final class RecursiveDirectoryIterator
 {
@@ -36,7 +41,7 @@ final class RecursiveDirectoryIterator
     /**
      * @param callable(Asset $asset) : void $function
      */
-    public function each(callable $function) : void
+    public function each(callable $function): void
     {
         foreach ($this->iterate() as $fileInfo) {
             $function($fileInfo);
@@ -44,22 +49,22 @@ final class RecursiveDirectoryIterator
     }
 
     /**
-     * @return \Generator<Asset>
+     * @return Generator<Asset>
      */
-    private function iterate() : \Generator
+    private function iterate(): Generator
     {
-        $fileIterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($this->path)
-        );
+        $fileIterator = new RecursiveIteratorIterator(new SplRecursiveDirectoryIterator($this->path));
 
         foreach ($fileIterator as $file) {
-            type_instance_of(\SplFileInfo::class)->assert($file);
+            if (!$file instanceof SplFileInfo) {
+                continue;
+            }
 
             if (!$file->isDir() && $file->getExtension() === '') {
                 yield new Asset($this->path, $file);
             }
 
-            if ($file->getExtension() && !\in_array($file->getExtension(), $this->ignoreExtensions, true)) {
+            if ($file->getExtension() && !in_array($file->getExtension(), $this->ignoreExtensions, true)) {
                 yield new Asset($this->path, $file);
             }
         }

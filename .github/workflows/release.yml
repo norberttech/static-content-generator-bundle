@@ -1,0 +1,65 @@
+name: "Release"
+
+on:
+  push:
+    branches:
+      - "1.x"
+    tags:
+      - "*"
+    paths-ignore:
+      - "CHANGELOG.md"
+  release:
+    types:
+      - "created"
+
+permissions:
+  contents: read
+
+jobs:
+  changelog-update:
+    name: "Changelog - Update"
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/1.x' }}
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: "Update Changelog File"
+        uses: "docker://aeonphp/automation@sha256:efd2a2ed267aab2c45bed40540f0e522487c6817f5ae81f76032768b6ef47ed6"
+        env:
+          AEON_AUTOMATION_GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        with:
+          entrypoint: "/composer/vendor/bin/automation"
+          args: "changelog:generate ${{ github.repository }} --github-file-update-path=CHANGELOG.md --skip-from=\"dependabot[bot]\" --skip-from=\"aeon-automation\""
+
+  changelog-release:
+    name: "Changelog - New Release"
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') }}
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: "Add new release to Changelog File"
+        uses: "docker://aeonphp/automation@sha256:efd2a2ed267aab2c45bed40540f0e522487c6817f5ae81f76032768b6ef47ed6"
+        env:
+          AEON_AUTOMATION_GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        with:
+          entrypoint: "/composer/vendor/bin/automation"
+          args: "changelog:release:unreleased ${{ github.repository }} CHANGELOG.md ${{ github.ref_name }} --github-file-changelog-update"
+
+  release-description-update:
+    name: "Release - Description Update"
+    if: ${{ github.event_name == 'release' && github.event.action == 'created' }}
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: "Release - Update"
+        uses: "docker://aeonphp/automation@sha256:efd2a2ed267aab2c45bed40540f0e522487c6817f5ae81f76032768b6ef47ed6"
+        env:
+          AEON_AUTOMATION_GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        with:
+          entrypoint: "/composer/vendor/bin/automation"
+          args: "changelog:generate ${{ github.repository }} --tag=${{ github.event.release.tag_name }} --github-release-update --skip-from=\"dependabot[bot]\" --skip-from=\"aeon-automation\""

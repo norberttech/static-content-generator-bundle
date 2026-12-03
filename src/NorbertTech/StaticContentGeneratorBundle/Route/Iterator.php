@@ -23,7 +23,7 @@ final class Iterator
      *
      * @psalm-return array<string, Route>
      */
-    public function iterate(Filter $filter) : array
+    public function iterate(Filter $filter): array
     {
         return $filter->filter($this->router->getRouteCollection()->all());
     }

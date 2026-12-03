@@ -6,6 +6,13 @@ on:
     branches:
       - "1.x"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   static-analyze:
     name: "Documentation Linter"
@@ -14,12 +21,12 @@ jobs:
 
     steps:
       - name: "Checkout"
-        uses: "actions/checkout@v2"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: "MD Link Linter"
-        uses: "docker://norberttech/md-link-linter:latest"
+        uses: "docker://norberttech/md-link-linter@sha256:bf17e53dd716dcc2f0a41ed45af3e7bfc06b56b40fe6d8064b29646c1582c54c"
         with:
           entrypoint: "/composer/vendor/bin/mdlinklint"
           args: "--exclude=vendor ."
-
-
