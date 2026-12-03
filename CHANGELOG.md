@@ -1,12 +1,18 @@
 ## [Unreleased] - 2026-12-03
 
 ### Added
+- [#461](https://github.com/norberttech/static-content-generator-bundle/pull/461) - **Benchmark project for route generation** - [@norberttech](https://github.com/norberttech)
+- [#461](https://github.com/norberttech/static-content-generator-bundle/pull/461) - **Blackfire support in the nix shell** - [@norberttech](https://github.com/norberttech)
 - [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Support for PHP 8.5 and 8.6** - [@norberttech](https://github.com/norberttech)
 - [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Nix development shell with PHP 8.3 - 8.6 and fnox managed GitHub token for composer and gh** - [@norberttech](https://github.com/norberttech)
 - [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Mago for formatting, linting and static analysis** - [@norberttech](https://github.com/norberttech)
 - [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Source::fromJson() with validation of the serialized source** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#461](https://github.com/norberttech/static-content-generator-bundle/pull/461) - **Routes are rendered by a pool of long-lived worker processes instead of one process per route** - [@norberttech](https://github.com/norberttech)
+- [#461](https://github.com/norberttech/static-content-generator-bundle/pull/461) - **Worker failures report the failing route name** - [@norberttech](https://github.com/norberttech)
+- [#461](https://github.com/norberttech/static-content-generator-bundle/pull/461) - **Responses are no longer parsed into an unused DomCrawler** - [@norberttech](https://github.com/norberttech)
+- [#461](https://github.com/norberttech/static-content-generator-bundle/pull/461) - **Non 2xx responses are treated as generation failures** - [@norberttech](https://github.com/norberttech)
 - [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Parallel route generation uses symfony/process directly** - [@norberttech](https://github.com/norberttech)
 - [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Command input is validated by native type checks instead of flow-php/types** - [@norberttech](https://github.com/norberttech)
 - [#459](https://github.com/norberttech/static-content-generator-bundle/pull/459) - **Changelog, release and pull request automation run inline in release.yml and pull-request.yml with a digest pinned automation image** - [@norberttech](https://github.com/norberttech)
