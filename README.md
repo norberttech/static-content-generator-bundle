@@ -2,7 +2,7 @@
 
 [![Test Suite](https://github.com/norberttech/static-content-generator-bundle/actions/workflows/test-suite.yml/badge.svg)](https://github.com/norberttech/static-content-generator-bundle/actions/workflows/test-suite.yml)
 [![Minimum PHP Version](https://img.shields.io/badge/php-%3E%3D%208.2-8892BF.svg)](https://php.net/)
-[![Minimum Symfony Version](https://img.shields.io/badge/Symfony-%3E%3D%205.4-f5c542.svg)](https://php.net/)
+[![Minimum Symfony Version](https://img.shields.io/badge/Symfony-%3E%3D%206.4-f5c542.svg)](https://php.net/)
 
 Generate static html pages from all Symfony routes available in your system. 
 
@@ -47,7 +47,7 @@ Options:
 * `--exclude-route` - generate content for all routes except given
 * `--exclude-route-prefix` - generate content for all routes except those with given prefix
 
-Copy all assets from `public` directory into output directory
+Copy all assets from the `public` directory into the output directory.
 
 ```bash
 bin/console static-content-generator:copy:assets
@@ -55,10 +55,10 @@ bin/console static-content-generator:copy:assets
 
 #### Parametrized Routes
 
-In order to dump parametrized routes you need to register service that implements `SourceProvider` interface
-which will return all possible combinations of parameters for given route you would like to dump.
+To dump parametrized routes, register a service that implements the `SourceProvider` interface.
+The service returns all combinations of parameters for each route to dump.
 
-Don't forget that this services must have `static_content_generator.source_provider` tag. 
+The service must have the `static_content_generator.source_provider` tag.
 
 ```yaml
 # service.yaml 
