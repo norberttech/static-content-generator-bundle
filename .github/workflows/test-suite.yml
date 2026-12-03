@@ -123,7 +123,7 @@ jobs:
         run: "composer install --no-interaction --no-progress"
 
       - name: "Test"
-        run: "composer test"
+        run: "composer test -- --no-coverage"
 
   mutation-tests:
     name: "Mutation Tests"
