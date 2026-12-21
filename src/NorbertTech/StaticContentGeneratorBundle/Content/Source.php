@@ -6,6 +6,7 @@ namespace NorbertTech\StaticContentGeneratorBundle\Content;
 
 use InvalidArgumentException;
 
+use function array_keys;
 use function is_array;
 use function is_string;
 use function json_decode;
@@ -38,20 +39,23 @@ final class Source
 
     public static function fromJson(string $json): self
     {
-        $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        return self::fromDecodedJson(json_decode($json, true, 512, JSON_THROW_ON_ERROR));
+    }
 
+    private static function fromDecodedJson(mixed $data): self
+    {
         if (!is_array($data) || !is_string($data['route_name'] ?? null) || !is_array($data['parameters'] ?? null)) {
             throw new InvalidArgumentException('Source JSON must contain "route_name" string and "parameters" map.');
         }
 
         $parameters = [];
 
-        foreach ($data['parameters'] as $name => $value) {
-            if (!is_string($name) || !is_string($value)) {
+        foreach (array_keys($data['parameters']) as $name) {
+            if (!is_string($name) || !is_string($data['parameters'][$name])) {
                 throw new InvalidArgumentException('Source "parameters" must be a map of strings.');
             }
 
-            $parameters[$name] = $value;
+            $parameters[$name] = $data['parameters'][$name];
         }
 
         return new self($data['route_name'], $parameters);
