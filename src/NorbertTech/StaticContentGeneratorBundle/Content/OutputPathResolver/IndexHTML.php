@@ -11,6 +11,8 @@ use function in_array;
 use function ltrim;
 use function pathinfo;
 use function rtrim;
+use function str_ends_with;
+use function trim;
 
 final class IndexHTML implements OutputPathResolver
 {
@@ -106,20 +108,23 @@ final class IndexHTML implements OutputPathResolver
         return $this->outputDirectory;
     }
 
-    /** @codeCoverageIgnore */
     public function resolve(Content $content): string
     {
-        if ($extension = pathinfo($content->path(), PATHINFO_EXTENSION)) {
-            if (in_array($extension, self::HTTP_EXTENSIONS, true)) {
-                return rtrim($this->outputDirectory, '/') . DIRECTORY_SEPARATOR . ltrim($content->path(), '/');
-            }
+        $outputDirectory = rtrim($this->outputDirectory, '/');
+
+        if (
+            !str_ends_with($content->path(), '/')
+            && in_array(pathinfo($content->path(), PATHINFO_EXTENSION), self::HTTP_EXTENSIONS, true)
+        ) {
+            return $outputDirectory . DIRECTORY_SEPARATOR . ltrim($content->path(), '/');
         }
 
+        $folder = trim($content->path(), '/');
+
         return (
-            rtrim($this->outputDirectory, '/')
+            $outputDirectory
             . DIRECTORY_SEPARATOR
-            . ltrim($content->path(), '/')
-            . DIRECTORY_SEPARATOR
+            . ($folder === '' ? '' : $folder . DIRECTORY_SEPARATOR)
             . 'index.html'
         );
     }

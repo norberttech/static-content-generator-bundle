@@ -30,13 +30,11 @@ final class StaticContentGeneratorExtension extends Extension
         if ($configuration instanceof ConfigurationInterface) {
             $config = $this->processConfiguration($configuration, $configs);
 
-            $outputDirectory = $config['output_directory'] ?? null;
-
-            if (!is_string($outputDirectory)) {
+            if (!is_string($config['output_directory'] ?? null)) {
                 throw new InvalidArgumentException('"static_content_generator.output_directory" must be a string.');
             }
 
-            $container->setParameter('static_content_generator.output_directory', $outputDirectory);
+            $container->setParameter('static_content_generator.output_directory', $config['output_directory']);
         }
     }
 }
