@@ -9,16 +9,16 @@
     "packages-dev": [
         {
             "name": "carthage-software/mago",
-            "version": "1.71.0",
+            "version": "1.72.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/carthage-software/mago.git",
-                "reference": "e28d4d419d058012d806d0c7843aa6724f06588a"
+                "reference": "70a625f525d6ce79bc614d87fa05be34f8de279b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/carthage-software/mago/zipball/e28d4d419d058012d806d0c7843aa6724f06588a",
-                "reference": "e28d4d419d058012d806d0c7843aa6724f06588a",
+                "url": "https://api.github.com/repos/carthage-software/mago/zipball/70a625f525d6ce79bc614d87fa05be34f8de279b",
+                "reference": "70a625f525d6ce79bc614d87fa05be34f8de279b",
                 "shasum": ""
             },
             "require": {
@@ -61,7 +61,7 @@
             ],
             "support": {
                 "issues": "https://github.com/carthage-software/mago/issues",
-                "source": "https://github.com/carthage-software/mago/tree/1.71.0"
+                "source": "https://github.com/carthage-software/mago/tree/1.72.3"
             },
             "funding": [
                 {
@@ -69,7 +69,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-26T13:21:08+00:00"
+            "time": "2026-12-28T04:41:43+00:00"
         },
         {
             "name": "revolt/event-loop",
